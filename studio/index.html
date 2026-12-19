@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>幕序动画 · SceneTempo Studio</title><link rel="stylesheet" href="ui.css"><link rel="icon" href="mark.svg"></head>
+<body>
+<header>
+ <div class="brand"><img src="mark.svg" alt="">SceneTempo <span>Studio</span></div>
+ <input id="title" aria-label="项目名" maxlength="52"><small id="saved"></small>
+ <div class="spacer"></div>
+ <button id="undo" title="撤销 Ctrl+Z" data-icon="undo"></button><button id="redo" title="重做 Ctrl+Y" data-icon="redo"></button>
+ <i></i><button id="project" data-icon="folder">项目</button><button id="settings" title="模型与配音设置" data-icon="settings"></button>
+ <button id="export" class="primary" data-icon="up">导出 MP4</button>
+</header>
+<main>
+ <aside id="left">
+  <nav><button data-tab="story" class="on" data-icon="write">剧本</button><button data-tab="actors" data-icon="person">人物</button><button data-tab="backgrounds" data-icon="photo">场景</button></nav>
+  <div id="storyPane" class="pane">
+   <div class="line"><h2>故事原文</h2><small id="counter"></small></div>
+   <textarea id="story" placeholder="写下故事，用引号标注对白…" maxlength="12000"></textarea>
+   <div class="line"><h3>分镜导演</h3><button data-do="settings" class="text">配置</button></div>
+   <select id="provider" aria-label="选择导演"><option value="local">离线 · 规则分镜</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select>
+   <small id="help"></small>
+   <button class="primary big" id="plan" data-icon="magic">一键分镜</button>
+   <button class="soft big" id="produce" data-icon="film">故事直接出片</button>
+  </div>
+  <div id="library" class="pane" hidden></div>
+ </aside>
+ <section id="monitor">
+  <div class="line monitorHead"><strong id="shotName"></strong><div class="spacer"></div><button id="guides" class="text" data-icon="focus">选框</button><button id="fullscreen" title="全屏预览" data-icon="full"></button></div>
+  <div id="stage"><div id="screen"><canvas width="1280" height="720" id="view"></canvas><div id="outline" hidden></div></div></div>
+  <div class="transport"><input id="seek" type="range" min="0" step=".01" value="0" aria-label="时间">
+   <div class="line"><small id="clock"></small><div class="transportBtns"><button id="prev" data-icon="prev" title="上一镜"></button><button id="play" title="播放 / 暂停（空格）" data-icon="play"></button><button id="next" data-icon="next" title="下一镜"></button></div><div class="spacer"></div><button id="mute" title="切换配音" data-icon="sound"></button><button id="single" class="text">试看本镜</button></div>
+  </div>
+ </section>
+ <aside id="detail"></aside>
+</main>
+<footer>
+ <div class="line stripHead"><h2>分镜</h2><small id="summary"></small><div class="spacer"></div>
+ <button data-do="add" data-icon="plus">加一镜</button><button data-do="copy" title="复制当前镜头" data-icon="copy"></button><button data-do="delete" title="删除当前镜头" data-icon="trash"></button></div>
+ <div id="strip"></div>
+</footer>
+<dialog id="dialog"></dialog><div id="notice" role="status" hidden></div>
+<input type="file" hidden id="upload" accept="image/png,image/jpeg,image/webp">
+<input type="file" hidden id="liveFolder" webkitdirectory multiple>
+<input type="file" hidden id="liveZip" accept=".zip,application/zip">
+<input type="file" hidden id="import" accept=".json">
+<script type="module" src="app.js"></script>
+</body></html>

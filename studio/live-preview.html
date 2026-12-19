@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/mark.svg">
+<title>举手的理由 · Live2D 试演</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#f5f3ff;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1160px,94vw,calc((100vh - 178px)*1.78 + 266px));min-width:min(840px,94vw);margin:4vh auto}
+header,.row{display:flex;align-items:center;gap:12px}
+header{margin-bottom:24px}header img{width:34px}header strong{font-size:18px}header span{font-weight:400;color:#aea9c5}header a{margin-left:auto}
+a{color:#c7b8ff;text-decoration:none}section{display:grid;grid-template-columns:1fr 246px;gap:20px;align-items:start}
+aside{padding:18px;background:#1c1c25;border:1px solid #32323d;border-radius:14px}
+button,select{border-radius:8px;background:#2b2b37;border:1px solid #3b394b;color:inherit;font:inherit;font-size:14px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#ac9aff}button.on,#movie{background:#b8a6ff;border-color:#b8a6ff;color:#1c1535;font-weight:600}
+button:disabled{opacity:.55}button,select{flex:1}
+video,canvas{display:block;width:100%;border-radius:14px;aspect-ratio:16/9;background:#20202a}
+h1{font-size:21px;margin:0}h2{margin:0 0 12px;font-size:16px}
+small,label{display:block;font-size:13px;color:#aeafc1}label{margin:18px 0 7px}select,#movie,#again{width:100%}
+#movie,#again{margin-top:12px}article{min-width:0}article .row{margin-top:13px;justify-content:space-between}
+aside small{margin-top:15px}#stat{color:#d1befc} [hidden]{display:none!important}
+@media(max-width:880px){section{grid-template-columns:1fr}header strong{font-size:15px}main{width:94vw}header{margin-bottom:15px}header span{display:none}}
+</style>
+<main>
+<header><img src="/mark.svg" alt=""><strong>SceneTempo <span>Studio</span></strong><span> /　Live2D 试演</span><a href="/" target="_blank" rel="noopener">打开工作台 ↗</a></header>
+<section><article>
+<video id="film" controls autoplay muted loop playsinline src="/samples/preview.mp4"></video>
+<canvas hidden id="stage" width="1280" height="720"></canvas>
+<div class="row"><h1 id="title">举手的理由</h1><small id="stat">双人短片　·　5 镜　·　12 秒</small></div>
+<small id="tip">点击播放器的音量图标开启中文配音。右侧可单独试演每位角色。</small>
+</article>
+<aside>
+<h2>角色试演</h2>
+<div class="row"><button id="cat">小橘</button><button id="teach">林老师</button></div>
+<label for="act">动作</label><select id="act"></select>
+<label for="face">表情</label><select id="face"></select>
+<button id="again">重播动作</button>
+<button id="movie">播放有声短片</button>
+<small id="message">加载本地模型中…</small>
+</aside></section>
+</main>
+<script type="module">
+import {exampleLive as p} from './live-example.js'
+import {moves,faces,cast,shot} from './story.js'
+import {renderer} from './rig.js'
+const $=id=>document.getElementById(id),film=$('film'),stage=$('stage'),r=renderer(stage)
+let role='cat',frame,ready=false
+const defaults={nap:'sleep',jump:'shock',raise:'star',wave:'wink',tilt:'think',freeze:'blank'}
+for(const [key,list] of [['act',moves],['face',faces]])for(const [k,label] of Object.entries(list))$(key).add(new Option(label,k))
+$('act').value='jump';$('face').value='shock'
+function toggle(inFilm){
+ cancelAnimationFrame(frame)
+ stage.hidden=inFilm;film.hidden=!inFilm
+ for(const id of ['cat','teach'])$(id).classList.toggle('on',!inFilm&&role===id)
+ if(!inFilm)film.pause()
+}
+const original=['title','stat','tip'].map(id=>$(id).textContent)
+function run(){
+ if(!ready)return
+ toggle(false)
+ const action=$('act').value,face=$('face').value
+ const s=shot('试演',[cast(role,50,action,face,100)],'','',3.4,'still','class')
+ $('title').textContent=$(role).textContent+'　·　'+moves[action]
+ $('stat').textContent=faces[face]+'　/　实时绘制'
+ $('tip').textContent='动作会自动循环。可以自由组合动作和表情，试演不会修改你的工程。'
+ const start=performance.now()
+ let last=-1
+ function animate(now){
+  const i=Math.floor((now-start)*.024)%84
+  if(i!==last){r.draw(p,s,i/24,null);last=i}
+  frame=requestAnimationFrame(animate)
+ }
+ frame=requestAnimationFrame(animate)
+}
+for(const id of ['cat','teach'])$(id).onclick=()=>{role=id;run()}
+$('act').onchange=()=>{$('face').value=defaults[$('act').value]||'awake';run()}
+$('face').onchange=$('again').onclick=run
+$('movie').onclick=()=>{toggle(true);['title','stat','tip'].forEach((id,i)=>$(id).textContent=original[i]);film.currentTime=0;film.muted=false;film.play()}
+try{await r.preload(p);ready=true;$('message').textContent='已就绪 · 10 个动作 · 7 种表情';window.previewReady=true}
+catch(e){$('message').textContent=e.message}
+</script></html>

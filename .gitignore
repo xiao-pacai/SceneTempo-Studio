@@ -1,0 +1,37 @@
+.local/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.bak
+*.tmp
+*.pem
+*.key
+*.pfx
+.idea/
+.vscode/
+Thumbs.db
+
+# Local-only SDK build, caches, speech synthesis and user projects
+/studio/vendor/
+/studio/data/
+/studio/exports/
+/Live2D/*
+!/Live2D/小橘.zip
+!/Live2D/林老师.zip
+!/Live2D/README.md
+
+# Only the curated example film belongs in Git
+*.mp4
+!/samples/preview.mp4
+*.wav
+dist/
+build/
+*.swp
+.DS_Store
+
+# Third-party binaries must never be committed
+*.exe
+*.msi
+*.dmg

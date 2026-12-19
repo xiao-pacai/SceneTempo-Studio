@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><canvas width="1280" height="720"></canvas>
+<script type="module">
+import {renderer} from './rig.js'
+const canvas=document.querySelector('canvas'),r=renderer(canvas)
+let project,voices
+window.setup=async(p,v)=>{project=p;voices=v;await r.preload(p)}
+window.renderFrame=(i,t)=>{
+ r.draw(project,project.shots[i],t,voices[i]?.env)
+ return canvas.toDataURL('image/jpeg',.95).split(',')[1]
+}
+</script>
